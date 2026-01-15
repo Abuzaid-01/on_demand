@@ -1,0 +1,274 @@
+trust_scoring_tool--
+
+
+OpenAPi schema --- openapi: 3.0.0
+
+info:
+title: Trust Scoring Tool
+version: "1.0.0"
+description: Aggregates verification and authenticity signals into a final trust score
+
+servers:
+- url: https://api.yourbackend.com
+
+paths:
+/trust/score:
+post:
+summary: Generate trust score
+operationId: generateTrustScore
+description: Computes a trust score using multiple validation signals
+requestBody:
+required: true
+content:
+application/json:
+schema:
+type: object
+properties:
+text_score:
+type: number
+description: Confidence score from text authenticity check (0–1)
+media_score:
+type: number
+description: Confidence score from media authenticity check (0–1)
+purchase_verified:
+type: boolean
+description: Whether the purchase was successfully verified
+consistency_score:
+type: number
+description: Experience consistency confidence (0–1)
+required:
+- text_score
+- purchase_verified
+responses:
+"200":
+description: Final trust score generated
+
+components:
+securitySchemes:
+ApiKeyAuth:
+type: apiKey
+in: header
+name: X-API-KEY
+
+security:
+- ApiKeyAuth: []
+
+
+
+
+
+
+review processing tool --
+openapi: 3.0.0
+
+info:
+title: Review Processing Tool
+version: "1.0.0"
+description: Handles review submission, experience consistency, and purchase verification
+
+servers:
+- url: https://api.yourbackend.com
+
+paths:
+/review/intake:
+post:
+summary: Submit a customer review
+operationId: submitReview
+description: Stores a customer review linked to a verified bill ID
+requestBody:
+required: true
+content:
+application/json:
+schema:
+type: object
+properties:
+business_id:
+type: string
+description: Unique identifier of the business
+bill_id:
+type: string
+description: Transaction bill ID used for purchase verification
+review_text:
+type: string
+description: User-written review content
+visit_date:
+type: string
+format: date
+description: Date of customer visit
+required:
+- business_id
+- bill_id
+- review_text
+responses:
+"200":
+description: Review accepted successfully
+
+/review/consistency-check:
+post:
+summary: Validate experience consistency
+operationId: checkExperienceConsistency
+description: Checks whether the review aligns with realistic business experience patterns
+requestBody:
+required: true
+content:
+application/json:
+schema:
+type: object
+properties:
+review_text:
+type: string
+description: Review content to be analyzed
+business_type:
+type: string
+description: Type of business (hotel, restaurant, cloud kitchen)
+required:
+- review_text
+- business_type
+responses:
+"200":
+description: Consistency analysis result
+
+/verify/purchase:
+post:
+summary: Verify purchase authenticity
+operationId: verifyPurchase
+description: Verifies whether the provided bill ID corresponds to a real transaction
+requestBody:
+required: true
+content:
+application/json:
+schema:
+type: object
+properties:
+bill_id:
+type: string
+description: Bill ID provided by the reviewer
+business_id:
+type: string
+description: Business associated with the bill
+required:
+- bill_id
+- business_id
+responses:
+"200":
+description: Purchase verification status
+
+components:
+securitySchemes:
+ApiKeyAuth:
+type: apiKey
+in: header
+name: X-API-KEY
+
+security:
+- ApiKeyAuth: [] 
+
+
+
+
+
+
+authenicity validation -- openapi: 3.0.0
+
+info:
+title: Authenticity Validation Tool
+version: "1.0.0"
+description: Detects AI-generated text and manipulated or fake media for reviews
+
+servers:
+- url: https://api.yourbackend.com
+
+paths:
+/auth/text:
+post:
+summary: Validate review text authenticity
+operationId: validateTextAuthenticity
+description: Analyzes review text to detect AI-generated, spam, or manipulated content
+requestBody:
+required: true
+content:
+application/json:
+schema:
+type: object
+properties:
+review_text:
+type: string
+description: Review text submitted by the user
+required:
+- review_text
+responses:
+"200":
+description: Text authenticity analysis result
+content:
+application/json:
+schema:
+type: object
+properties:
+ai_generated_probability:
+type: number
+format: float
+description: Probability that the text is AI-generated (0–1)
+spam_probability:
+type: number
+format: float
+description: Probability that the text is spam (0–1)
+text_risk_flags:
+type: array
+items:
+type: string
+description: Flags indicating suspicious patterns
+
+/auth/media:
+post:
+summary: Validate media authenticity
+operationId: validateMediaAuthenticity
+description: Analyzes images or videos to detect deepfakes, tampering, or reuse
+requestBody:
+required: true
+content:
+application/json:
+schema:
+type: object
+properties:
+media_id:
+type: string
+description: Media ID returned by the Media API
+media_url:
+type: string
+description: Public URL of the uploaded media
+media_type:
+type: string
+enum: [image, video]
+description: Type of media provided
+required:
+- media_type
+responses:
+"200":
+description: Media authenticity analysis result
+content:
+application/json:
+schema:
+type: object
+properties:
+media_authenticity_score:
+type: number
+format: float
+description: Authenticity score of media (0–1)
+tampering_detected:
+type: boolean
+description: Whether manipulation or deepfake is detected
+media_risk_flags:
+type: array
+items:
+type: string
+description: Flags indicating detected issues
+
+components:
+securitySchemes:
+ApiKeyAuth:
+type: apiKey
+in: header
+name: X-API-KEY
+
+security:
+- ApiKeyAuth: []

@@ -1,0 +1,264 @@
+═══════════════════════════════════════════════════════════════
+🚀 COMPLETE HACKATHON PROJECT ACTION PLAN
+═══════════════════════════════════════════════════════════════
+Project: Verified Review System with OnDemand AI Agents
+Track: OnDemand Sponsor Track
+Timeline: 36 hours
+
+═══════════════════════════════════════════════════════════════
+📋 HACKATHON REQUIREMENTS CHECKLIST
+═══════════════════════════════════════════════════════════════
+
+MUST HAVE:
+☐ Working prototype (web/mobile app)
+☐ 3 custom tools (custom-built, not pre-built)
+☐ 6 agents (clearly defined roles)
+☐ Chat API integration (MANDATORY)
+☐ Media API integration (MANDATORY)
+☐ 2+ different API integrations
+☐ Demo video (3-5 minutes)
+☐ Documentation
+
+CURRENT STATUS:
+✅ 6 agents defined (Review Intake, Purchase Verification, Experience 
+   Consistency, Text Authenticity, Media Authenticity, Trust Score)
+✅ Chat API being used
+⚠️  Media API - needs proper integration
+⚠️  3 custom tools - need to implement properly
+⚠️  Frontend/Demo - missing
+⚠️  Documentation - incomplete
+
+
+═══════════════════════════════════════════════════════════════
+🎯 PHASE 1: FIX ONDEMAND AGENTS (30 minutes)
+═══════════════════════════════════════════════════════════════
+
+ACTION ITEMS:
+1. Open OnDemand platform
+2. Find each of your 6 agents
+3. Replace their prompts with the new ones from UPDATED_AGENT_PROMPTS.txt
+4. Test each agent individually with sample inputs
+
+WHY THIS IS CRITICAL:
+- Current prompts mention "tool calls" but backend expects pure JSON
+- Input/output formats don't match backend expectations
+- This mismatch is causing your API errors
+
+VERIFICATION:
+Test each agent with these inputs on OnDemand:
+
+Agent 1 (Review Intake):
+{
+  "business_id": "biz_12345",
+  "bill_id": "bill_ABC123XYZ",
+  "review_text": "Amazing phone! Battery lasts 2 days with heavy gaming!",
+  "has_media": false
+}
+
+Expected output:
+{
+  "needs_purchase_verification": true,
+  "needs_experience_consistency_check": true,
+  "needs_text_authenticity_check": true,
+  "needs_media_authenticity_check": false,
+  "summary": "..."
+}
+
+
+═══════════════════════════════════════════════════════════════
+🎯 PHASE 2: IMPLEMENT 3 CUSTOM TOOLS (2 hours)
+═══════════════════════════════════════════════════════════════
+
+To meet hackathon requirements, you need 3 CUSTOM TOOLS.
+These are NOT the same as agents.
+
+SOLUTION: Create REST API endpoints (FastAPI) that agents can call
+
+Tool 1: Review Processing Tool
+Endpoints:
+- POST /tools/review/intake
+- POST /tools/review/verify-purchase
+- POST /tools/review/check-consistency
+
+Tool 2: Authenticity Validation Tool
+Endpoints:
+- POST /tools/auth/text
+- POST /tools/auth/media (uses Media API)
+
+Tool 3: Trust Scoring Tool
+Endpoints:
+- POST /tools/trust/calculate
+
+These endpoints will:
+1. Receive data from agents
+2. Perform custom business logic
+3. Call external APIs if needed
+4. Return structured results
+
+I'll create the code for these in next steps.
+
+
+═══════════════════════════════════════════════════════════════
+🎯 PHASE 3: ADD MEDIA API INTEGRATION (1 hour)
+═══════════════════════════════════════════════════════════════
+
+REQUIREMENT: Must use OnDemand Media API
+
+IMPLEMENTATION:
+Add media upload endpoint in backend:
+- POST /api/media/upload
+- Accepts image/video files
+- Uploads to OnDemand Media API
+- Returns media_id
+- Passes to Media Authenticity Agent
+
+This satisfies the "Media API (MANDATORY)" requirement.
+
+
+═══════════════════════════════════════════════════════════════
+🎯 PHASE 4: CREATE FRONTEND DEMO (3 hours)
+═══════════════════════════════════════════════════════════════
+
+SIMPLE REACT FRONTEND:
+
+Page 1: Submit Review Form
+- Business ID input
+- Bill ID input  
+- Review text (textarea)
+- Media upload (optional)
+- Submit button
+
+Page 2: Trust Score Result
+- Shows final trust score (0-100)
+- Trust level badge (Low/Medium/High)
+- Breakdown of checks:
+  ✅ Purchase Verified
+  ✅ Experience Consistency: 0.75
+  ✅ Text Authenticity: Human
+  ✅ Media: Authentic
+- Recommendation text
+
+TECH STACK:
+- React + Vite (fast setup)
+- Tailwind CSS (quick styling)
+- Axios for API calls
+
+This can be done in 2-3 hours with basic design.
+
+
+═══════════════════════════════════════════════════════════════
+🎯 PHASE 5: TESTING & DEMO VIDEO (2 hours)
+═══════════════════════════════════════════════════════════════
+
+TEST SCENARIOS:
+
+Scenario 1: Trusted Review
+- Valid bill ID
+- Realistic review text
+- Human-written
+- Result: High Trust (85+)
+
+Scenario 2: Suspicious Review
+- No bill ID or fake one
+- Exaggerated claims
+- AI-generated text
+- Result: Low Trust (40-)
+
+Scenario 3: Medium Trust Review
+- Valid bill but generic text
+- Some concerns
+- Result: Medium Trust (50-70)
+
+DEMO VIDEO (3-5 minutes):
+1. Intro: Problem statement (fake reviews)
+2. Show architecture diagram (6 agents, 3 tools)
+3. Demo: Submit review → see agents working → get trust score
+4. Show different scenarios
+5. Explain tech stack (OnDemand AI, FastAPI, React)
+6. Outro: Impact & future plans
+
+
+═══════════════════════════════════════════════════════════════
+🎯 PHASE 6: DOCUMENTATION (1 hour)
+═══════════════════════════════════════════════════════════════
+
+CREATE README.md:
+
+# Verified Review System
+
+## Problem Statement
+Fake reviews cost businesses billions. Our system uses AI agents to verify 
+reviews through purchase validation, consistency checks, and authenticity 
+analysis.
+
+## Architecture
+
+### 6 AI Agents:
+1. Review Intake Agent
+2. Purchase Verification Agent
+3. Experience Consistency Agent
+4. Text Authenticity Agent
+5. Media Authenticity Agent
+6. Trust Score Agent
+
+### 3 Custom Tools:
+1. Review Processing Tool
+2. Authenticity Validation Tool
+3. Trust Scoring Tool
+
+### Tech Stack:
+- OnDemand AI Platform (Chat API + Media API)
+- FastAPI (Backend)
+- React (Frontend)
+- Python 3.11
+
+## How to Run
+[Setup instructions]
+
+## API Endpoints
+[List endpoints]
+
+## Demo
+[Link to video]
+
+
+═══════════════════════════════════════════════════════════════
+📅 TIMELINE BREAKDOWN (36 hours)
+═══════════════════════════════════════════════════════════════
+
+Hour 0-1: Fix OnDemand agent prompts ✅
+Hour 1-3: Implement 3 custom tools
+Hour 3-4: Add Media API integration  
+Hour 4-7: Build frontend demo
+Hour 7-8: Connect frontend ↔ backend
+Hour 8-10: End-to-end testing
+Hour 10-12: Record demo video
+Hour 12-13: Write documentation
+Hour 13-14: Buffer time for bugs
+Hour 14-15: Final polish & submission prep
+
+REMAINING: ~21 hours for sleep/breaks
+
+
+═══════════════════════════════════════════════════════════════
+🚨 CRITICAL SUCCESS FACTORS
+═══════════════════════════════════════════════════════════════
+
+1. ✅ Fix agent prompts FIRST (blocks everything else)
+2. ✅ Focus on DEMO quality, not perfect code
+3. ✅ Keep frontend SIMPLE (functionality > beauty)
+4. ✅ Test with multiple scenarios
+5. ✅ Have clear 5-min demo script
+6. ✅ Explain WHY this matters (fake review problem)
+
+
+═══════════════════════════════════════════════════════════════
+🎬 NEXT IMMEDIATE ACTIONS (DO NOW)
+═══════════════════════════════════════════════════════════════
+
+1. Open UPDATED_AGENT_PROMPTS.txt
+2. Copy each agent prompt to OnDemand platform
+3. Test each agent individually
+4. Tell me when done - I'll give you the next code
+
+Say: "Agents updated, what's next?"

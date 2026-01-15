@@ -1,0 +1,388 @@
+FINAL ARCHITECTURE (ONE LOOK)
+
+🧩 Agents (6 – reasoning only)
+1.​ Review Intake Agent​
+2.​ Experience Consistency Agent​
+3.​ Text Authenticity Agent​
+4.​ Media Validation Agent​
+5.​ Purchase Verification Agent​
+6.​ Trust Score Agent​
+
+🛠 Tools (3 – execution layer)
+1.​ review_processing_tool​
+2.​ authenticity_validation_tool​
+3.​ trust_scoring_tool
+
+✅
+
+Short answer:
+Yes — LangChain fits perfectly with everything you’ve already built.​
+You don’t need to throw anything away. You’ll use LangChain as your backend
+orchestration layer, while OnDemand remains your LLM + agent + media execution
+layer.
+Below is a clear mental model + concrete integration plan so you and your backend
+teammate can move fast in a 36-hour hackathon.
+
+1️⃣ What you already have (and should KEEP)
+You’ve already completed the hard conceptual work
+
+👇
+
+✅ OnDemand side (AI layer – DONE / near-done)
+●​ ✔ Multiple agents with clear roles
+
+●​ ✔ 3 custom tools
+○​ review_processing_tool
+○​ authenticity_validation_tool
+●​
+●​
+●​
+●​
+●​
+
+○​ trust_scoring_tool
+✔ Chat API integration
+✔ Media API integration
+✔ Agent Flow Builder wired
+✔ Streaming + sync chat working
+✔ Media upload + agent processing working
+
+This already satisfies the hackathon technical criteria.
+
+2️⃣ Where LangChain fits (IMPORTANT)
+LangChain is NOT replacing OnDemand
+LangChain becomes your backend brain / glue code.
+
+LangChain will:
+●​
+●​
+●​
+●​
+
+Orchestrate which agent/tool runs when
+Manage state between steps
+Call OnDemand APIs
+Merge outputs into a final response
+
+4️⃣ How LangChain + OnDemand connect (Key Insight)
+
+🔥 Your OnDemand “tools” are NOT LangChain tools directly​
+🔥 They become LangChain tools that call OnDemand APIs
+
+Example:
+LangChain tool → calls OnDemand API → OnDemand agent executes → response returns
+→ LangChain continues
+
+5️⃣ Concrete Backend Architecture (DO THIS)
+
+📁 Backend structure
+
+7️⃣ LangChain Orchestrator Agent (VERY IMPORTANT)
+orchestratorAgent.ts
+import { initializeAgentExecutorWithOptions } from "langchain/agents";
+import { ChatOpenAI } from "langchain/chat_models/openai";
+import {
+reviewProcessingTool,
+authenticityValidationTool,
+trustScoringTool,
+} from "../tools";
+const llm = new ChatOpenAI({
+temperature: 0,
+});
+
+export async function runOrchestrator(userInput: string) {
+const executor = await initializeAgentExecutorWithOptions(
+[
+reviewProcessingTool,
+authenticityValidationTool,
+trustScoringTool,
+],
+llm,
+{
+agentType: "structured-chat-zero-shot-react-description",
+verbose: true,
+}
+);
+return executor.run(userInput);
+}
+
+🧠 This mirrors exactly the orchestration logic you already designed.
+8️⃣ Media API in LangChain (simple)
+Media stays outside the agent loop:
+await uploadMediaToOnDemand({
+file,
+agents: ["authenticity_validation_agent_id"]
+});
+
+✔️
+
+You already wrote this code
+​
+Just move it into a service file.
+
+9️⃣ Are you overbuilding?
+
+❌ NO
+
+Hackathon requirement vs your setup:
+Requirement
+
+Neede
+d
+
+You
+
+Tools
+
+3
+
+Agents
+
+6
+
+Chat API
+
+Yes
+
+Media API
+
+Yes
+
+Working prototype
+
+Yes
+
+Real-world usage
+
+Yes
+
+✅3
+✅ Logical agents
+✅
+✅
+✅
+✅
+
+You’re slightly above minimum, but in a smart way, not risky.
+
+🔟 What NOT to do (important)
+❌ Do NOT rebuild agents in LangChain​
+❌ Do NOT move LLM logic out of OnDemand​
+❌ Do NOT add more tools now​
+❌ Do NOT try to implement everything perfectly
+
+Perfect. Below is a clean, teammate-friendly handoff doc you can literally paste into Slack
+/ Notion / Google Doc for your teammate.​
+It explains what’s done, why it matters, and what’s left, plus a LangChain agent graph
+so backend work can start immediately.
+
+📌 Project Status Update — Verified
+Review System (OnDemand Track)
+1️⃣ What We Are Building (1-liner)
+A fraud-resistant review system where every review is linked to a real purchase, verified
+by AI + media checks, and aggregated into a transparent trust score — replacing fake
+ratings.
+
+2️⃣ What Is ALREADY DONE
+
+✅
+
+A. Architecture Decisions (Finalized)
+We simplified workload without violating hackathon rules:
+●​ 6 AI agents (logical roles)
+●​ 3 custom tools (execution layer)
+●​ Agents are NOT hard-wired to tools → tools are called dynamically (correct
+OnDemand pattern)
+This is better engineering and easier to maintain.
+
+B. AI Agents (Conceptually Locked)
+Agent
+
+Role
+
+Review Intake Agent
+
+Handles user review submission
+
+Purchase Verification Agent
+
+Validates bill ID
+
+Consistency Analysis Agent Checks realism of experience
+Text Authenticity Agent
+
+Detects AI-generated text
+
+Media Authenticity Agent
+
+Detects fake/edited
+images/videos
+
+Trust Scoring Agent
+
+Produces final trust score
+
+These agents already exist in OnDemand UI and use Chat API ✔
+
+C. Custom Tools (COMPLETED & VALID)
+We built 3 custom OpenAPI tools (meets requirement):
+1️⃣ Review Processing Tool
+Handles:
+●​ Review intake
+●​ Purchase verification
+●​ Experience consistency
+Endpoints:
+●​ /review/intake
+●​ /verify/purchase
+
+●​ /review/consistency-check
+
+✅ Security schema​
+✅ Conversation starter​
+✅ Published
+
+2️⃣ Authenticity Validation Tool
+Handles:
+●​ AI-generated text detection
+●​ Media authenticity (image/video)
+Endpoints:
+●​ /auth/text
+●​ /auth/media
+
+✅ Uses Media API (mandatory)​
+✅ Security schema​
+✅ Conversation starter​
+✅ Published
+3️⃣ Trust Scoring Tool
+Handles:
+●​ Aggregation of all signals into final score
+Endpoint:
+●​ /trust/score
+Inputs:
+●​
+●​
+●​
+●​
+
+text_score
+media_score
+purchase_verified
+consistency_score
+
+✅ Security schema​
+✅ Conversation starter​
+✅ Published
+
+D. Hackathon Criteria — Status Check ✔
+Requirement
+Working prototype
+3 custom tools
+6 agents
+Chat API
+Media API
+External / Plugin API
+OnDemand usage
+
+Status
+
+🔄 In progress
+✅ Done
+✅ Done
+✅ Done
+✅ Done
+Optional
+
+✅ Strong
+
+👉 We already exceed minimum requirements
+3️⃣ IMPORTANT CONCEPT (For Clarity)
+
+❓ Why tools don’t ask for Agent IDs?
+
+Because OnDemand tools are execution endpoints, not agent containers.
+Agents decide WHEN to call tools, not the other way around.
+This is correct and expected.
+
+4️⃣ What Is LEFT TO DO
+
+🔧 (Backend Focus)
+
+A. LangChain Orchestration (Main Task)
+We now need to connect agents + tools using LangChain.
+
+🧠 Agent Graph (Final Design)
+User Review
+↓
+Review Intake Agent
+↓
+Purchase Verification Agent ─┐
+↓
+│
+Consistency Analysis Agent │
+
+↓
+│
+Text Authenticity Agent ──────┼──▶ Trust Scoring Agent
+↓
+│
+Media Authenticity Agent ─────┘
+↓
+Final Trust Score + Decision
+
+B. LangChain Responsibilities (Teammate)
+Your backend teammate will:
+1.​ Create LangChain agents (LLM wrappers)
+2.​ Register tools using OpenAPI specs
+3.​ Use:
+○​ AgentExecutor
+○​ Router / Supervisor Agent
+4.​ Chain tool outputs → next agent inputs
+5.​ Return:
+○​ Trust score
+○​ Verdict (Trusted / Flagged)
+
+C. Suggested Tech Stack
+●​
+●​
+●​
+●​
+
+LangChain (Python)
+FastAPI / Express for backend
+Postman / Swagger UI for demo
+Simple frontend OR API demo is enough
+
+5️⃣ What I (AI Side) Will Still Help With
+
+🤝
+
+I can:
+●​
+●​
+●​
+●​
+●​
+
+Write exact LangChain Python code
+Define agent prompts
+Create tool-calling logic
+Help prepare final demo script
+Help with judging explanation
+
+6️⃣ Current Progress (Honest Assessment)
+
+🟢 ~70–75% of the project is DONE
+Remaining work is integration + demo polish, not core design.
+You are well ahead for a 36-hour hackathon.
+
+7️⃣ Next Immediate Action (Critical)
+
+👉 Backend teammate starts LangChain orchestration​
+👉 I can give ready-to-run LangChain code next
+If you want, say:​
+“Give LangChain supervisor + agent code”​
+and I’ll write it step-by-step
+
+🚀
+
+

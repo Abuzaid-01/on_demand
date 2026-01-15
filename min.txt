@@ -1,0 +1,64 @@
+Hackathon Minimum Criteria Document
+1. Introduction
+This document outlines the minimum technical and functional standards required for
+all project submissions in the hackathon organized by OnDemand, in collaboration with
+Delhi Technological University (DTU).
+These criteria ensure that submitted projects meet a baseline quality threshold before
+being considered for prizes. Projects that fail to meet these requirements will not be
+eligible for prize funding or final evaluation.
+2. General Requirements
+● Originality: All projects must demonstrate original work and must not infringe
+upon any existing intellectual property.
+● Functionality: The submission must include a working and functional
+implementation of the proposed idea.
+● Completeness: Each project must be complete enough to be demonstrable,
+testable, and reviewable by the judging panel.
+3. Technical Criteria (Mandatory)
+To be eligible, all submissions must meet the following minimum technical
+requirements:
+● Prototype Requirement:
+A working prototype must be submitted. This may include a web application,
+mobile application, or a demonstrable software system.
+● Custom Tool Integrations:
+Each project must include a minimum of three (3) different tool integrations,
+where:
+○ All tools must be custom-built by the team.
+○ Pre-built or plug-and-play tools without meaningful customization will not
+be considered.
+● Multi-Agent Architecture:
+The system must demonstrate integration of at least six (6) agents, clearly
+defined by role, responsibility, or function within the system.
+● API Integrations (Mandatory):
+The project must integrate a minimum of two (2) different APIs, selected
+across the following categories:
+
+○ Chat
+○ Media
+○ Plugin / External Service
+● Note:
+○ Chat API integration is mandatory
+○ Media API integration is mandatory
+○ The third category (plugin or external service) may be chosen optionally
+● Technology Usage:
+Projects must utilize at least one of the APIs, SDKs, or technology stacks
+specified in the hackathon guidelines and must demonstrate meaningful usage
+beyond basic calls.
+4. Presentation and Documentation
+● Demo Video:
+A short demo video (3–5 minutes) must be submitted, clearly showcasing:
+○ The core functionality
+○ Tool and agent interactions
+○ End-to-end workflow
+● Documentation:
+A concise document must be provided that explains:
+○ The problem statement and solution overview
+○ System architecture (tools, agents, APIs)
+○ How to run or test the project
+○ Any special setup or configuration instructions
+
+5. Evaluation and Compliance
+All submissions will be reviewed against the above minimum criteria.
+Projects that fail to satisfy any one of the mandatory requirements will be disqualified
+from prize eligibility, regardless of idea quality or presentation.
+This ensures a fair, consistent, and industry-aligned evaluation process for all
+participants.

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verified Review System - AI-Powered Trust Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            border-left-color: #667eea;
+            background: #e8eaf6;
+        }
+
+        .step.completed {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .step-icon {
+            font-size: 1.5rem;
+        }
+
+        .step-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .trust-score-display {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .trust-score-number {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .trust-level {
+            font-size: 1.5rem;
+            padding: 10px 30px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .breakdown {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .breakdown-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .breakdown-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .breakdown-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .recommendation {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .recommendation h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .recommendation p {
+            color: #856404;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 20px;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            border-radius: 8px;
+            color: #721c24;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .trust-score-number {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛡️ Verified Review System</h1>
+            <p>AI-Powered Trust Verification with 6 Intelligent Agents</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">6</div>
+                <div class="stat-label">AI Agents</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Custom Tools</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Verified</div>
+            </div>
+        </div>
+
+        <!-- Review Form -->
+        <div class="card" id="reviewForm">
+            <h2 style="margin-bottom: 25px; color: #333;">Submit Your Review</h2>
+            
+            <form id="submitReviewForm">
+                <div class="form-group">
+                    <label for="businessId">Business Name/ID</label>
+                    <input 
+                        type="text" 
+                        id="businessId" 
+                        name="businessId" 
+                        placeholder="e.g., starbucks_downtown_01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="billId">Order/Bill ID</label>
+                    <input 
+                        type="text" 
+                        id="billId" 
+                        name="billId" 
+                        placeholder="e.g., BILL_SBX20260115_789"
+                        required
+                    >
+                    <small style="color: #666; font-size: 0.85rem;">Enter your order ID from the receipt/email</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reviewText">Your Review</label>
+                    <textarea 
+                        id="reviewText" 
+                        name="reviewText" 
+                        placeholder="Share your experience... (Be honest and specific)"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input 
+                            type="checkbox" 
+                            id="hasMedia" 
+                            name="hasMedia"
+                        >
+                        <label for="hasMedia" style="margin-bottom: 0;">I have uploaded photos/videos</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    🚀 Verify & Submit Review
+                </button>
+            </form>
+
+            <div class="error" id="errorMessage"></div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="card loading" id="loadingState">
+            <div class="spinner"></div>
+            <h3 style="text-align: center; color: #333; margin-bottom: 20px;">Analyzing Your Review...</h3>
+            
+            <div class="progress-steps">
+                <div class="step" id="step1">
+                    <span class="step-icon">📝</span>
+                    <span class="step-text">Review Intake Agent</span>
+                </div>
+                <div class="step" id="step2">
+                    <span class="step-icon">🔍</span>
+                    <span class="step-text">Purchase Verification Agent</span>
+                </div>
+                <div class="step" id="step3">
+                    <span class="step-icon">📊</span>
+                    <span class="step-text">Experience Consistency Agent</span>
+                </div>
+                <div class="step" id="step4">
+                    <span class="step-icon">🤖</span>
+                    <span class="step-text">Text Authenticity Agent</span>
+                </div>
+                <div class="step" id="step5">
+                    <span class="step-icon">📷</span>
+                    <span class="step-text">Media Authenticity Agent</span>
+                </div>
+                <div class="step" id="step6">
+                    <span class="step-icon">⭐</span>
+                    <span class="step-text">Trust Score Agent</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card results" id="resultsSection">
+            <div class="trust-score-display">
+                <h2>Trust Score</h2>
+                <div class="trust-score-number" id="trustScoreNumber">--</div>
+                <div class="trust-level" id="trustLevel">--</div>
+            </div>
+
+            <h3 style="margin-bottom: 20px;">Verification Breakdown</h3>
+            <div class="breakdown">
+                <div class="breakdown-item">
+                    <div class="breakdown-label">Purchase Verification</div>
+                    <div class="breakdown-value" id="purchasePoints">-- pts</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-label">Experience Consistency</div>
+                    <div class="breakdown-value" id="consistencyPoints">-- pts</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-label">Text Authenticity</div>
+                    <div class="breakdown-value" id="textPoints">-- pts</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-label">Media Verification</div>
+                    <div class="breakdown-value" id="mediaPoints">-- pts</div>
+                </div>
+            </div>
+
+            <div class="recommendation">
+                <h3>📋 Recommendation</h3>
+                <p id="recommendationText">--</p>
+            </div>
+
+            <button class="btn btn-secondary" onclick="resetForm()">
+                Submit Another Review
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+
+        // Form submission
+        document.getElementById('submitReviewForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                business_id: document.getElementById('businessId').value,
+                bill_id: document.getElementById('billId').value,
+                review_text: document.getElementById('reviewText').value,
+                has_media: document.getElementById('hasMedia').checked
+            };
+
+            await submitReview(formData);
+        });
+
+        async function submitReview(data) {
+            // Hide form, show loading
+            document.getElementById('reviewForm').style.display = 'none';
+            document.getElementById('loadingState').classList.add('active');
+            document.getElementById('errorMessage').classList.remove('active');
+
+            // Simulate agent progress
+            await simulateAgentProgress();
+
+            try {
+                // Call the actual API
+                const response = await fetch(`${API_BASE_URL}/api/review`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Hide loading, show results
+                document.getElementById('loadingState').classList.remove('active');
+                displayResults(result);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingState').classList.remove('active');
+                document.getElementById('reviewForm').style.display = 'block';
+                const errorEl = document.getElementById('errorMessage');
+                errorEl.textContent = `Error: ${error.message}. Make sure the backend server is running on ${API_BASE_URL}`;
+                errorEl.classList.add('active');
+            }
+        }
+
+        async function simulateAgentProgress() {
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6'];
+            
+            for (let i = 0; i < steps.length; i++) {
+                await sleep(800);
+                document.getElementById(steps[i]).classList.add('active');
+                
+                if (i > 0) {
+                    document.getElementById(steps[i - 1]).classList.remove('active');
+                    document.getElementById(steps[i - 1]).classList.add('completed');
+                }
+            }
+            
+            await sleep(500);
+            document.getElementById('step6').classList.remove('active');
+            document.getElementById('step6').classList.add('completed');
+        }
+
+        function displayResults(result) {
+            // Display trust score
+            document.getElementById('trustScoreNumber').textContent = result.final_trust_score || '--';
+            document.getElementById('trustLevel').textContent = result.trust_level || '--';
+
+            // Display breakdown
+            if (result.breakdown) {
+                document.getElementById('purchasePoints').textContent = `${result.breakdown.purchase_points || 0} pts`;
+                document.getElementById('consistencyPoints').textContent = `${result.breakdown.consistency_points || 0} pts`;
+                document.getElementById('textPoints').textContent = `${result.breakdown.text_authenticity_points || 0} pts`;
+                document.getElementById('mediaPoints').textContent = `${result.breakdown.media_points || 0} pts`;
+            }
+
+            // Display recommendation
+            document.getElementById('recommendationText').textContent = result.recommendation || 'No recommendation available';
+
+            // Change color based on trust level
+            const scoreDisplay = document.querySelector('.trust-score-display');
+            if (result.trust_level === 'High') {
+                scoreDisplay.style.background = 'linear-gradient(135deg, #4caf50 0%, #45a049 100%)';
+            } else if (result.trust_level === 'Low') {
+                scoreDisplay.style.background = 'linear-gradient(135deg, #f44336 0%, #d32f2f 100%)';
+            } else {
+                scoreDisplay.style.background = 'linear-gradient(135deg, #ff9800 0%, #f57c00 100%)';
+            }
+
+            // Show results
+            document.getElementById('resultsSection').classList.add('active');
+        }
+
+        function resetForm() {
+            // Reset form
+            document.getElementById('submitReviewForm').reset();
+            
+            // Reset steps
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6'];
+            steps.forEach(step => {
+                document.getElementById(step).classList.remove('active', 'completed');
+            });
+
+            // Show form, hide results
+            document.getElementById('reviewForm').style.display = 'block';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('errorMessage').classList.remove('active');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Check if backend is running on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/`);
+                if (response.ok) {
+                    console.log('✅ Backend is running!');
+                }
+            } catch (error) {
+                console.error('❌ Backend is not running. Start it with: uvicorn app.main:app --reload');
+            }
+        });
+    </script>
+</body>
+</html>
